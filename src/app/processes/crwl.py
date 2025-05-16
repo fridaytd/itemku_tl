@@ -61,6 +61,8 @@ def find_item_type_id(
             if item_type.slug == next_data.query.item_name:
                 return item_type.id
 
+        return None
+
     if isinstance(next_data, NextData2nd):
         return next_data.props.pageProps.productDetail.item_type_id
 
@@ -104,6 +106,15 @@ def find_item_info_group_id(
         return next_data.props.pageProps.productDetail.item_info_group_id
 
 
+def find_keyword(
+    next_data: NextData1st | NextData2nd,
+) -> str | None:
+    if isinstance(next_data, NextData1st):
+        return next_data.query.keyword
+
+    return None
+
+
 @retry_on_fail(max_retries=3, sleep_interval=2)
 def extract_data(
     sb,
@@ -119,6 +130,7 @@ def extract_data(
     item_info_id = find_item_info_id(next_data)
     server_id = find_server_id(next_data)
     item_info_group_id = find_item_info_group_id(next_data)
+    keyword = find_keyword(next_data)
 
     res = api.product(
         game_id=game_id,
@@ -126,6 +138,7 @@ def extract_data(
         item_info_group_id=item_info_group_id,
         item_info_id=item_info_id,
         server_id=server_id,
+        keyword=keyword,
     )
 
     return res

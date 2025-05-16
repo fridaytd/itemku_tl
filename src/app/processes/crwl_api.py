@@ -17,6 +17,7 @@ class CrwlAPI:
         item_info_group_id: int | None = None,
         item_info_id: int | None = None,
         server_id: int | None = None,
+        keyword: str | None = None,
     ):
         query_string = {
             "game_id": game_id,
@@ -27,6 +28,7 @@ class CrwlAPI:
             "sort": "cheap",
             "page": 1,
             "per_page": 201,
+            "keyword": keyword,
             "country_codes[]": "ID",
             # "is_default_product_list": 1,
             # "is_include_game": 1,

@@ -74,6 +74,7 @@ class Query1st(BaseModel):
     item_name: str | None = None
     item_info_name: str | None = None
     sort: int | None = None
+    keyword: str | None = None
 
 
 class NextData1st(BaseModel):
