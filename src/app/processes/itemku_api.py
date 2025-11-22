@@ -55,6 +55,47 @@ class ItemkuAPI:
     def valid_price(self, price: int) -> int:
         return int(round(float(price) / 10, 0) * 10)
 
+    def get_products(self):
+        nonce = str(int(datetime.now().timestamp()))
+
+        payload = {}
+
+        token = generate_jwt_token(
+            nonce=nonce,
+            payload=payload,
+        )
+
+        header = {
+            "X-Api-Key": os.environ["ITEMKU_API_KEY"],
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Nonce": nonce,
+        }
+
+        res = requests.post(
+            url="https://tokoku-gateway.itemku.com/api/product/list",
+            headers=header,
+            json={},
+        )
+        res.raise_for_status()
+
+        return res.json()
+
+    def get_product_price(self, product_id: int):
+        products_response = self.get_products()
+
+        if not products_response.get("success"):
+            raise ValueError(
+                f"Failed to get products: {products_response.get('message')}"
+            )
+
+        products = products_response.get("data", {}).get("data", [])
+        for product in products:
+            if product.get("id") == product_id:
+                return product.get("price")
+
+        raise ValueError(f"Product {product_id} not found")
+
     def update_price(
         self,
         product_id: int,
